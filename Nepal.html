@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nepal District Guesser</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--bg:#0d1117;--s1:#161b22;--s2:#21262d;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--red:#da3633;--gr:#3fb950;--bl:#388bfd;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+header{text-align:center;padding:20px 0 12px;width:100%;max-width:1200px;}
+h1{font-size:clamp(1.4rem,3vw,2rem);font-weight:700;background:linear-gradient(135deg,#ff6b6b,#feca57,#ff6b6b);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;}
+@keyframes shimmer{to{background-position:200% center;}}
+header p{color:var(--mu);font-size:.88rem;margin-top:5px;}
+.wrap{display:flex;gap:18px;width:100%;max-width:1200px;margin-top:14px;flex-wrap:wrap;align-items:flex-start;}
+.lp{flex:0 0 320px;min-width:265px;display:flex;flex-direction:column;gap:12px;}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:15px;}
+.lbl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--mu);margin-bottom:10px;}
+.inp-wrap{position:relative;}
+input[type=text]{width:100%;padding:11px 13px;background:var(--s2);border:1.5px solid var(--bd);border-radius:8px;color:var(--tx);font-size:1rem;font-family:inherit;outline:none;transition:border-color .2s;}
+input[type=text]:focus{border-color:var(--red);}
+input::placeholder{color:var(--mu);}
+input:disabled{opacity:.5;cursor:not-allowed;}
+.ac{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--s2);border:1px solid var(--bd);border-radius:8px;max-height:210px;overflow-y:auto;z-index:100;display:none;box-shadow:0 8px 28px rgba(0,0,0,.55);}
+.ac.open{display:block;}
+.ac-row{padding:9px 13px;cursor:pointer;font-size:.88rem;display:flex;align-items:center;gap:8px;}
+.ac-row:hover,.ac-row.hi{background:var(--bd);}
+.pname{font-size:.7rem;color:var(--mu);}
+#gBtn{width:100%;margin-top:9px;padding:11px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;}
+#gBtn:hover:not(:disabled){background:#e02020;}
+#gBtn:disabled{opacity:.5;cursor:not-allowed;}
+#sb{padding:11px 13px;border-radius:8px;font-size:.88rem;font-weight:500;text-align:center;display:none;animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+#sb.info{background:rgba(56,139,253,.14);border:1px solid var(--bl);color:#58a6ff;display:block;}
+#sb.ok{background:rgba(63,185,80,.14);border:1px solid var(--gr);color:var(--gr);display:block;}
+#sb.warn{background:rgba(218,54,51,.14);border:1px solid var(--red);color:#ff8080;display:block;}
+.stats{display:flex;gap:9px;}
+.sb{flex:1;background:var(--s2);border-radius:8px;padding:9px 6px;text-align:center;}
+.sv{font-size:1.4rem;font-weight:700;color:#ff4444;}
+.sl{font-size:.65rem;color:var(--mu);margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+.pg{display:flex;flex-wrap:wrap;gap:5px;}
+.pi{display:flex;align-items:center;gap:5px;background:var(--s2);padding:3px 8px;border-radius:20px;font-size:.7rem;}
+.pd{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.gl{display:flex;flex-direction:column;gap:5px;max-height:370px;overflow-y:auto;}
+.gi{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);position:relative;overflow:hidden;animation:si .25s ease;}
+@keyframes si{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.gi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.gn{font-size:.72rem;color:var(--mu);font-weight:600;min-width:22px;}
+.gname{flex:1;font-weight:600;font-size:.88rem;}
+.gdir{font-size:1rem;min-width:22px;text-align:center;}
+.gdist{font-size:.78rem;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.05);}
+.gi.cor{border-color:#3fb950;background:rgba(63,185,80,.09);}
+.rp{flex:1;min-width:300px;}
+.mc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:15px;position:relative;}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.leg{display:flex;align-items:center;gap:7px;font-size:.68rem;color:var(--mu);}
+.lg{width:72px;height:9px;border-radius:5px;background:linear-gradient(to right,#1a0000,#7f0000,#e53935,#ff1744);}
+canvas{width:100%;height:auto;border-radius:8px;display:block;cursor:crosshair;}
+.tip{position:absolute;background:rgba(6,12,20,.96);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;font-size:.78rem;pointer-events:none;display:none;z-index:50;white-space:nowrap;}
+#ngBtn{padding:7px 13px;background:transparent;color:var(--mu);border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-size:.8rem;font-family:inherit;}
+#ngBtn:hover{border-color:var(--tx);color:var(--tx);}
+.pvleg{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.pvb{font-size:.65rem;padding:2px 8px;border-radius:20px;font-weight:500;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
+.shake{animation:shk .35s ease;}
+@keyframes shk{0%,100%{transform:translateX(0);}30%{transform:translateX(-6px);}70%{transform:translateX(6px);}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏔️ Nepal District Guesser</h1>
+  <p>A district is secretly chosen — guess it using distance &amp; direction clues across all 77 districts!</p>
+</header>
+<div class="wrap">
+  <div class="lp">
+    <div class="card">
+      <div class="lbl">Make a Guess</div>
+      <div class="inp-wrap">
+        <input type="text" id="gi" placeholder="Type a district name…" autocomplete="off" spellcheck="false">
+        <div class="ac" id="ac"></div>
+      </div>
+      <button id="gBtn">Guess →</button>
+    </div>
+    <div id="sb"></div>
+    <div class="card">
+      <div class="lbl">Stats</div>
+      <div class="stats">
+        <div class="sb"><div class="sv" id="sg">0</div><div class="sl">Guesses</div></div>
+        <div class="sb"><div class="sv" id="sc">—</div><div class="sl">Closest km</div></div>
+        <div class="sb"><div class="sv" id="sw">0</div><div class="sl">Wins</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Distance Colors</div>
+      <div class="pg">
+        <div class="pi"><div class="pd" style="background:#00e676"></div>Correct!</div>
+        <div class="pi"><div class="pd" style="background:#ff1744"></div>&lt;50 km</div>
+        <div class="pi"><div class="pd" style="background:#e53935"></div>50–100</div>
+        <div class="pi"><div class="pd" style="background:#b71c1c"></div>100–200</div>
+        <div class="pi"><div class="pd" style="background:#7f0000"></div>200–350</div>
+        <div class="pi"><div class="pd" style="background:#3a0000"></div>&gt;350 km</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="lbl" style="margin:0">Guess History</div>
+        <button id="ngBtn">New Game ↺</button>
+      </div>
+      <div class="gl" id="gl"><div style="color:var(--mu);font-size:.82rem;text-align:center;padding:18px 0">No guesses yet — start guessing!</div></div>
+    </div>
+  </div>
+  <div class="rp">
+    <div class="mc">
+      <div class="mhdr">
+        <div class="lbl" style="margin:0">Nepal — All 77 Districts</div>
+        <div class="leg"><span>Far</span><div class="lg"></div><span>Close</span></div>
+      </div>
+      <canvas id="mc" width="820" height="390"></canvas>
+      <div class="tip" id="tip"></div>
+      <div class="pvleg" id="pvleg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const D=[
+  {n:"Taplejung",la:27.35,ln:87.67,p:"Koshi"},
+  {n:"Sankhuwasabha",la:27.38,ln:87.12,p:"Koshi"},
+  {n:"Solukhumbu",la:27.67,ln:86.62,p:"Koshi"},
+  {n:"Bhojpur",la:27.17,ln:87.05,p:"Koshi"},
+  {n:"Dhankuta",la:26.98,ln:87.35,p:"Koshi"},
+  {n:"Terhathum",la:27.12,ln:87.55,p:"Koshi"},
+  {n:"Khotang",la:27.02,ln:86.83,p:"Koshi"},
+  {n:"Okhaldhunga",la:27.32,ln:86.50,p:"Koshi"},
+  {n:"Udayapur",la:26.90,ln:86.52,p:"Koshi"},
+  {n:"Ilam",la:26.92,ln:87.93,p:"Koshi"},
+  {n:"Jhapa",la:26.57,ln:87.85,p:"Koshi"},
+  {n:"Morang",la:26.73,ln:87.48,p:"Koshi"},
+  {n:"Sunsari",la:26.73,ln:87.17,p:"Koshi"},
+  {n:"Saptari",la:26.62,ln:86.73,p:"Madhesh"},
+  {n:"Siraha",la:26.65,ln:86.22,p:"Madhesh"},
+  {n:"Dhanusha",la:26.82,ln:85.92,p:"Madhesh"},
+  {n:"Mahottari",la:26.77,ln:85.65,p:"Madhesh"},
+  {n:"Sarlahi",la:26.97,ln:85.33,p:"Madhesh"},
+  {n:"Rautahat",la:27.02,ln:85.00,p:"Madhesh"},
+  {n:"Bara",la:27.05,ln:84.88,p:"Madhesh"},
+  {n:"Parsa",la:27.10,ln:84.65,p:"Madhesh"},
+  {n:"Sindhuli",la:27.28,ln:85.97,p:"Bagmati"},
+  {n:"Ramechhap",la:27.47,ln:86.10,p:"Bagmati"},
+  {n:"Dolakha",la:27.68,ln:86.07,p:"Bagmati"},
+  {n:"Sindhupalchowk",la:27.90,ln:85.68,p:"Bagmati"},
+  {n:"Kavrepalanchowk",la:27.53,ln:85.57,p:"Bagmati"},
+  {n:"Lalitpur",la:27.60,ln:85.30,p:"Bagmati"},
+  {n:"Bhaktapur",la:27.67,ln:85.43,p:"Bagmati"},
+  {n:"Kathmandu",la:27.72,ln:85.32,p:"Bagmati"},
+  {n:"Nuwakot",la:28.03,ln:85.17,p:"Bagmati"},
+  {n:"Rasuwa",la:28.25,ln:85.37,p:"Bagmati"},
+  {n:"Dhading",la:27.87,ln:84.90,p:"Bagmati"},
+  {n:"Makwanpur",la:27.43,ln:84.93,p:"Bagmati"},
+  {n:"Chitwan",la:27.53,ln:84.45,p:"Bagmati"},
+  {n:"Gorkha",la:28.22,ln:84.63,p:"Gandaki"},
+  {n:"Manang",la:28.67,ln:84.02,p:"Gandaki"},
+  {n:"Mustang",la:29.00,ln:83.78,p:"Gandaki"},
+  {n:"Myagdi",la:28.47,ln:83.45,p:"Gandaki"},
+  {n:"Kaski",la:28.27,ln:84.00,p:"Gandaki"},
+  {n:"Lamjung",la:28.22,ln:84.42,p:"Gandaki"},
+  {n:"Tanahu",la:27.98,ln:84.20,p:"Gandaki"},
+  {n:"Nawalpur",la:27.72,ln:84.12,p:"Gandaki"},
+  {n:"Syangja",la:27.97,ln:83.80,p:"Gandaki"},
+  {n:"Parbat",la:28.23,ln:83.68,p:"Gandaki"},
+  {n:"Baglung",la:28.27,ln:83.60,p:"Gandaki"},
+  {n:"Rukum East",la:28.65,ln:82.65,p:"Lumbini"},
+  {n:"Rolpa",la:28.33,ln:82.65,p:"Lumbini"},
+  {n:"Pyuthan",la:28.10,ln:82.85,p:"Lumbini"},
+  {n:"Gulmi",la:28.07,ln:83.28,p:"Lumbini"},
+  {n:"Arghakhanchi",la:27.93,ln:83.17,p:"Lumbini"},
+  {n:"Palpa",la:27.87,ln:83.57,p:"Lumbini"},
+  {n:"Nawalparasi West",la:27.63,ln:83.65,p:"Lumbini"},
+  {n:"Rupandehi",la:27.57,ln:83.40,p:"Lumbini"},
+  {n:"Kapilvastu",la:27.58,ln:83.05,p:"Lumbini"},
+  {n:"Dang",la:28.03,ln:82.30,p:"Lumbini"},
+  {n:"Banke",la:28.05,ln:81.62,p:"Lumbini"},
+  {n:"Bardiya",la:28.33,ln:81.47,p:"Lumbini"},
+  {n:"Dolpa",la:29.03,ln:82.80,p:"Karnali"},
+  {n:"Mugu",la:29.48,ln:82.23,p:"Karnali"},
+  {n:"Humla",la:29.92,ln:81.83,p:"Karnali"},
+  {n:"Jumla",la:29.28,ln:82.18,p:"Karnali"},
+  {n:"Kalikot",la:29.15,ln:81.68,p:"Karnali"},
+  {n:"Dailekh",la:28.85,ln:81.72,p:"Karnali"},
+  {n:"Jajarkot",la:28.70,ln:82.18,p:"Karnali"},
+  {n:"Rukum West",la:28.75,ln:82.32,p:"Karnali"},
+  {n:"Salyan",la:28.38,ln:82.18,p:"Karnali"},
+  {n:"Surkhet",la:28.62,ln:81.62,p:"Karnali"},
+  {n:"Bajura",la:29.43,ln:81.35,p:"Sudurpashchim"},
+  {n:"Bajhang",la:29.60,ln:81.17,p:"Sudurpashchim"},
+  {n:"Achham",la:29.05,ln:81.22,p:"Sudurpashchim"},
+  {n:"Doti",la:29.28,ln:80.98,p:"Sudurpashchim"},
+  {n:"Kailali",la:28.73,ln:80.68,p:"Sudurpashchim"},
+  {n:"Kanchanpur",la:28.87,ln:80.22,p:"Sudurpashchim"},
+  {n:"Dadeldhura",la:29.30,ln:80.57,p:"Sudurpashchim"},
+  {n:"Baitadi",la:29.55,ln:80.45,p:"Sudurpashchim"},
+  {n:"Darchula",la:29.87,ln:80.55,p:"Sudurpashchim"},
+];
+
+const PC={
+  Koshi:{bg:"rgba(21,101,192,.45)",bd:"#1565c0",tx:"#90caf9"},
+  Madhesh:{bg:"rgba(245,127,23,.45)",bd:"#f57f17",tx:"#fff176"},
+  Bagmati:{bg:"rgba(46,125,50,.45)",bd:"#2e7d32",tx:"#a5d6a7"},
+  Gandaki:{bg:"rgba(106,27,154,.45)",bd:"#6a1b9a",tx:"#ce93d8"},
+  Lumbini:{bg:"rgba(191,54,12,.45)",bd:"#bf360c",tx:"#ffab91"},
+  Karnali:{bg:"rgba(0,96,100,.45)",bd:"#006064",tx:"#80deea"},
+  Sudurpashchim:{bg:"rgba(136,14,79,.45)",bd:"#880e4f",tx:"#f48fb1"},
+};
+
+const MAP={la0:26.15,la1:30.55,ln0:79.75,ln1:88.40};
+const cv=document.getElementById('mc');
+const cx=cv.getContext('2d');
+const CW=cv.width,CH=cv.height;
+const PD={t:30,b:24,l:16,r:16};
+
+function pr(la,ln){
+  return{
+    x:PD.l+(ln-MAP.ln0)/(MAP.ln1-MAP.ln0)*(CW-PD.l-PD.r),
+    y:PD.t+(MAP.la1-la)/(MAP.la1-MAP.la0)*(CH-PD.t-PD.b)
+  };
+}
+
+let TG,GS=[],GO=false,WI=0,DC={};
+
+function init(){
+  TG=D[Math.floor(Math.random()*D.length)];
+  GS=[];GO=false;DC={};
+  document.getElementById('gl').innerHTML='<div style="color:#8b949e;font-size:.82rem;text-align:center;padding:18px 0">No guesses yet!</div>';
+  document.getElementById('gi').value='';
+  document.getElementById('gi').disabled=false;
+  document.getElementById('gBtn').disabled=false;
+  const sb=document.getElementById('sb');sb.style.display='none';sb.className='';
+  upStats();draw();
+}
+
+function hav(la1,ln1,la2,ln2){
+  const R=6371,dL=(la2-la1)*Math.PI/180,dN=(ln2-ln1)*Math.PI/180;
+  const a=Math.sin(dL/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dN/2)**2;
+  return R*2*Math.asin(Math.sqrt(a));
+}
+function brg(la1,ln1,la2,ln2){
+  const dN=(ln2-ln1)*Math.PI/180;
+  const y=Math.sin(dN)*Math.cos(la2*Math.PI/180);
+  const x=Math.cos(la1*Math.PI/180)*Math.sin(la2*Math.PI/180)-Math.sin(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.cos(dN);
+  return(Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function arr(d){return['↑','↗','→','↘','↓','↙','←','↖'][Math.round(d/45)%8];}
+function dc(km){
+  if(km<50)return'#ff1744';
+  if(km<100)return'#e53935';
+  if(km<200)return'#b71c1c';
+  if(km<350)return'#7f0000';
+  return'#3a0000';
+}
+function h2r(h){return{r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)};}
+
+function draw(){
+  cx.clearRect(0,0,CW,CH);
+  const bg=cx.createLinearGradient(0,0,CW,CH);
+  bg.addColorStop(0,'#070d16');bg.addColorStop(1,'#0a1322');
+  cx.fillStyle=bg;cx.fillRect(0,0,CW,CH);
+
+  cx.strokeStyle='rgba(255,255,255,.028)';cx.lineWidth=.8;
+  for(let la=27;la<=30;la++){const{y}=pr(la,MAP.ln0);cx.beginPath();cx.moveTo(PD.l,y);cx.lineTo(CW-PD.r,y);cx.stroke();}
+  for(let ln=81;ln<=88;ln++){const{x}=pr(MAP.la0,ln);cx.beginPath();cx.moveTo(x,PD.t);cx.lineTo(x,CH-PD.b);cx.stroke();}
+
+  cx.lineWidth=.6;
+  for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length;j++){
+    const a=D[i],b=D[j];
+    if(hav(a.la,a.ln,b.la,b.ln)<95){
+      const p1=pr(a.la,a.ln),p2=pr(b.la,b.ln);
+      cx.strokeStyle='rgba(100,120,150,.1)';
+      cx.beginPath();cx.moveTo(p1.x,p1.y);cx.lineTo(p2.x,p2.y);cx.stroke();
+    }
+  }
+
+  const R=11;
+  D.forEach(d=>{
+    const{x,y}=pr(d.la,d.ln);
+    cx.beginPath();cx.arc(x,y,R+5,0,Math.PI*2);
+    cx.fillStyle=(PC[d.p]||{bg:'rgba(60,60,60,.35)'}).bg;cx.fill();
+  });
+
+  D.forEach(d=>{
+    const{x,y}=pr(d.la,d.ln);
+    const st=DC[d.n];
+    cx.beginPath();cx.arc(x,y,R,0,Math.PI*2);
+    if(st==='T'){
+      const g=cx.createRadialGradient(x,y-2,1,x,y,R);
+      g.addColorStop(0,'#69ff84');g.addColorStop(1,'#00c853');
+      cx.fillStyle=g;cx.fill();
+      cx.strokeStyle='rgba(0,210,80,.8)';cx.lineWidth=2.2;cx.stroke();
+      cx.beginPath();cx.arc(x,y,R+5,0,Math.PI*2);
+      cx.strokeStyle='rgba(0,255,90,.28)';cx.lineWidth=3;cx.stroke();
+    } else if(st){
+      cx.fillStyle=st;cx.fill();
+      cx.strokeStyle='rgba(255,70,70,.4)';cx.lineWidth=1.2;cx.stroke();
+    } else {
+      cx.fillStyle='rgba(18,24,35,.9)';cx.fill();
+      cx.strokeStyle='rgba(140,150,165,.17)';cx.lineWidth=.7;cx.stroke();
+    }
+    const act=!!st;
+    cx.font=(act?'bold ':'')+'7.5px Inter,sans-serif';
+    cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillStyle=act?'rgba(255,255,255,.92)':'rgba(155,165,180,.38)';
+    cx.fillText(d.n.length>10?d.n.slice(0,9)+'…':d.n,x,y+R+8);
+  });
+
+  cx.fillStyle='rgba(255,255,255,.2)';cx.font='bold 11px Inter,sans-serif';
+  cx.textAlign='left';cx.textBaseline='top';cx.fillText('🇳🇵 NEPAL',7,7);
+}
+
+function guess(name){
+  if(GO)return;
+  const d=D.find(d=>d.n.toLowerCase()===name.toLowerCase().trim());
+  if(!d){setSt('❓ District not found. Check spelling!','warn');shk();return;}
+  if(GS.find(g=>g.n===d.n)){setSt('⚠️ Already guessed that!','warn');shk();return;}
+  const km=Math.round(hav(d.la,d.ln,TG.la,TG.ln));
+  const b=brg(d.la,d.ln,TG.la,TG.ln);
+  const ar=arr(b);
+  const ok=d.n===TG.n;
+  GS.push({n:d.n,km,ar,ok});
+  if(ok){DC[d.n]='T';}
+  else{const c=h2r(dc(km));DC[d.n]=`rgba(${c.r},${c.g},${c.b},.88)`;}
+  draw();renderGL();upStats();
+  document.getElementById('gi').value='';hideAC();
+  if(ok){
+    WI++;GO=true;
+    setSt(`🎉 Correct! ${TG.n} (${TG.p} Province) — ${GS.length} guess${GS.length>1?'es':''}!`,'ok');
+    document.getElementById('gi').disabled=true;
+    document.getElementById('gBtn').disabled=true;
+    upStats();pulse();
+  } else {
+    setSt(`${ar}  ${km} km away  ·  ${Math.max(0,Math.round(100-km/8))}% warm`,'info');
+  }
+}
+
+function pulse(){
+  let f=0;const{x,y}=pr(TG.la,TG.ln);
+  (function a(){
+    if(f>55)return;draw();
+    cx.beginPath();cx.arc(x,y,14+Math.sin(f*.3)*9,0,Math.PI*2);
+    cx.strokeStyle=`rgba(0,255,90,${.88-f/62})`;cx.lineWidth=3;cx.stroke();
+    f++;requestAnimationFrame(a);
+  })();
+}
+
+function setSt(msg,type){const el=document.getElementById('sb');el.textContent=msg;el.className=type;}
+function shk(){const el=document.getElementById('gi');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function upStats(){
+  document.getElementById('sg').textContent=GS.length;
+  const c=GS.filter(g=>!g.ok).reduce((m,g)=>g.km<m?g.km:m,Infinity);
+  document.getElementById('sc').textContent=isFinite(c)?c:(GS.find(g=>g.ok)?'0':'—');
+  document.getElementById('sw').textContent=WI;
+}
+function renderGL(){
+  const el=document.getElementById('gl');
+  if(!GS.length){el.innerHTML='<div style="color:#8b949e;font-size:.82rem;text-align:center;padding:18px 0">No guesses yet</div>';return;}
+  el.innerHTML=[...GS].reverse().map((g,ri)=>{
+    const num=GS.length-ri,col=g.ok?'#00e676':dc(g.km);
+    return`<div class="gi${g.ok?' cor':''}" style="border-color:${g.ok?'#3fb950':'#30363d'}">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${col};border-radius:4px 0 0 4px"></div>
+      <span class="gn">#${num}</span>
+      <span class="gname">${g.n}</span>
+      <span class="gdir">${g.ok?'✅':g.ar}</span>
+      <span class="gdist" style="color:${col}">${g.ok?'✓ 0 km':g.km+' km'}</span>
+    </div>`;
+  }).join('');
+}
+
+// Autocomplete
+const gi=document.getElementById('gi');
+const ac=document.getElementById('ac');
+let acI=-1;
+gi.addEventListener('input',()=>{
+  const v=gi.value.trim().toLowerCase();
+  if(!v){hideAC();return;}
+  const m=D.filter(d=>d.n.toLowerCase().includes(v))
+    .sort((a,b)=>a.n.toLowerCase().indexOf(v)-b.n.toLowerCase().indexOf(v)).slice(0,8);
+  if(!m.length){hideAC();return;}
+  ac.innerHTML=m.map(d=>`<div class="ac-row" data-n="${d.n}"><strong>${hl(d.n,v)}</strong><span class="pname">${d.p}</span></div>`).join('');
+  ac.classList.add('open');acI=-1;
+});
+function hl(s,t){
+  const i=s.toLowerCase().indexOf(t);
+  if(i<0)return s;
+  return s.slice(0,i)+'<mark style="background:rgba(218,54,51,.38);color:inherit;border-radius:2px">'+s.slice(i,i+t.length)+'</mark>'+s.slice(i+t.length);
+}
+gi.addEventListener('keydown',e=>{
+  const its=ac.querySelectorAll('.ac-row');
+  if(e.key==='ArrowDown'){e.preventDefault();acI=Math.min(acI+1,its.length-1);its.forEach((el,i)=>el.classList.toggle('hi',i===acI));}
+  else if(e.key==='ArrowUp'){e.preventDefault();acI=Math.max(acI-1,0);its.forEach((el,i)=>el.classList.toggle('hi',i===acI));}
+  else if(e.key==='Enter'){e.preventDefault();if(acI>=0&&its[acI]){gi.value=its[acI].dataset.n;hideAC();}guess(gi.value.trim());}
+  else if(e.key==='Escape')hideAC();
+});
+ac.addEventListener('mousedown',e=>{
+  const it=e.target.closest('.ac-row');
+  if(it){gi.value=it.dataset.n;hideAC();gi.focus();}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.inp-wrap'))hideAC();});
+function hideAC(){ac.classList.remove('open');acI=-1;}
+
+document.getElementById('gBtn').addEventListener('click',()=>guess(gi.value.trim()));
+document.getElementById('ngBtn').addEventListener('click',init);
+
+// Tooltip
+const tip=document.getElementById('tip');
+cv.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect();
+  const sx=CW/r.width,sy=CH/r.height;
+  const mx=(e.clientX-r.left)*sx,my=(e.clientY-r.top)*sy;
+  let found=null,md=17;
+  D.forEach(d=>{
+    const{x,y}=pr(d.la,d.ln);
+    const dist=Math.sqrt((mx-x)**2+(my-y)**2);
+    if(dist<md){md=dist;found=d;}
+  });
+  if(found){
+    tip.style.display='block';
+    tip.style.left=(e.clientX-r.left+13)+'px';
+    tip.style.top=(e.clientY-r.top-34)+'px';
+    const g=GS.find(g=>g.n===found.n);
+    let ex='';
+    if(found.n===TG.n&&GO)ex=' ✅ TARGET';
+    else if(g)ex=` · ${g.ok?'Correct!':g.km+' km '+g.ar}`;
+    tip.textContent=`${found.n} (${found.p})${ex}`;
+  } else tip.style.display='none';
+});
+cv.addEventListener('mouseleave',()=>tip.style.display='none');
+
+// Province legend
+const pvl=document.getElementById('pvleg');
+Object.entries(PC).forEach(([p,c])=>{
+  const el=document.createElement('span');
+  el.className='pvb';
+  el.style.cssText=`background:${c.bg};color:${c.tx};border:1px solid ${c.bd}44`;
+  el.textContent=p;pvl.appendChild(el);
+});
+
+init();
+</script>
+</body>
+</html>
